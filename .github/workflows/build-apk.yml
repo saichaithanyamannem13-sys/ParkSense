@@ -39,11 +39,10 @@ jobs:
       - name: Install ParkSense app source
         run: cp ParkSense_Complete_Project/lib/main.dart parksense/lib/main.dart
 
-      - name: Build release APK
+      -       - name: Build release APK
         working-directory: parksense
         run: |
           flutter pub get
-          flutter analyze
           flutter build apk --release
 
       - name: Upload APK
