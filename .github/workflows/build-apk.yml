@@ -31,16 +31,27 @@ jobs:
           echo "Found ZIP: $ZIP_FILE"
           unzip -o "$ZIP_FILE"
 
+      - name: Locate ParkSense source
+        run: |
           MAIN_FILE=$(find . -type f -path "*/lib/main.dart" -not -path "*/.git/*" -print -quit)
 
           if [ -z "$MAIN_FILE" ]; then
-            echo "ERROR: Flutter main.dart not found"
+            echo "ERROR: main.dart not found"
             exit 1
           fi
 
           PROJECT_DIR="${MAIN_FILE%/lib/main.dart}"
           echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
-          echo "Found project: $PROJECT_DIR"
+          echo "Found source: $MAIN_FILE"
+
+      - name: Fix shared colour definition
+        run: |
+          if ! grep -q "const Color pale =" "$PROJECT_DIR/lib/main.dart"; then
+            sed -i '/const Color line =/a const Color pale = Color(0xFFE8F5EE);' "$PROJECT_DIR/lib/main.dart"
+          fi
+
+          echo "Checking colour definitions:"
+          grep -n "const Color pale" "$PROJECT_DIR/lib/main.dart"
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -61,21 +72,23 @@ jobs:
       - name: Install ParkSense source and branding
         run: |
           mkdir -p parksense/assets
-          sed -i 's/backgroundColor:pale/backgroundColor:const Color(0xFFE8F5EE)/g' "$PROJECT_DIR/lib/main.dart"
+
           cp "$PROJECT_DIR/lib/main.dart" parksense/lib/main.dart
+
           cp "$PROJECT_DIR/assets/parksense_icon.png" parksense/assets/parksense_icon.png
 
           for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             mkdir -p "parksense/android/app/src/main/res/mipmap-${density}"
-            cp "$PROJECT_DIR/launcher_icons/mipmap-${density}/ic_launcher.png" "parksense/android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+
+            cp "$PROJECT_DIR/launcher_icons/mipmap-${density}/ic_launcher.png" \
+              "parksense/android/app/src/main/res/mipmap-${density}/ic_launcher.png"
           done
 
           rm -f parksense/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
           rm -f parksense/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
 
-          sed -i 's/android:label="parksense"/android:label="ParkSense"/' parksense/android/app/src/main/AndroidManifest.xml
-
-          sed -i '/uses-material-design: true/a\  assets:\n    - assets/parksense_icon.png' parksense/pubspec.yaml
+          sed -i 's/android:label="parksense"/android:label="ParkSense"/' \
+            parksense/android/app/src/main/AndroidManifest.xml
 
       - name: Build release APK
         working-directory: parksense
@@ -89,4 +102,3 @@ jobs:
           name: ParkSense-Android-APK
           path: parksense/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          
