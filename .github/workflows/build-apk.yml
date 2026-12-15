@@ -1,0 +1,55 @@
+
+name: Build ParkSense Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Extract ParkSense project
+        run: unzip -o ParkSense_Complete_Project.zip
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: stable
+          cache: true
+
+      - name: Create Android Flutter project
+        run: flutter create --platforms=android --org com.parksense parksense
+
+      - name: Install ParkSense app source
+        run: cp ParkSense_Complete_Project/lib/main.dart parksense/lib/main.dart
+
+      - name: Build release APK
+        working-directory: parksense
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ParkSense-Android-APK
+          path: parksense/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          
