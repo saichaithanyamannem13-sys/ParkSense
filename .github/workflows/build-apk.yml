@@ -61,7 +61,7 @@ jobs:
       - name: Install ParkSense source and branding
         run: |
           mkdir -p parksense/assets
-
+          sed -i 's/backgroundColor:pale/backgroundColor:const Color(0xFFE8F5EE)/g' "$PROJECT_DIR/lib/main.dart"
           cp "$PROJECT_DIR/lib/main.dart" parksense/lib/main.dart
           cp "$PROJECT_DIR/assets/parksense_icon.png" parksense/assets/parksense_icon.png
 
