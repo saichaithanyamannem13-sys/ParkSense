@@ -36,8 +36,38 @@ jobs:
       - name: Create Android Flutter project
         run: flutter create --platforms=android --org com.parksense parksense
 
-      - name: Install ParkSense app source
-        run: cp ParkSense_Complete_Project/lib/main.dart parksense/lib/main.dart
+      - name: Install ParkSense app source and branding
+        run: |
+          mkdir -p parksense/assets
+          cp ParkSense_Complete_Project/lib/main.dart parksense/lib/main.dart
+          cp ParkSense_Complete_Project/assets/parksense_icon.png parksense/assets/parksense_icon.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "parksense/android/app/src/main/res/mipmap-${density}"
+            cp "ParkSense_Complete_Project/launcher_icons/mipmap-${density}/ic_launcher.png" "parksense/android/app/src/main/res/mipmap-${density}/ic_launcher.png"
+          done
+          rm -f parksense/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+          rm -f parksense/android/app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+          sed -i 's/android:label="parksense"/android:label="ParkSense"/' parksense/android/app/src/main/AndroidManifest.xml
+          cat > parksense/pubspec.yaml <<'PUBSPEC'
+name: parksense
+description: ParkSense smart parking network
+publish_to: 'none'
+version: 1.0.0+2
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/parksense_icon.png
+PUBSPEC
 
       - name: Build release APK
         working-directory: parksense
