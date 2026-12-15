@@ -18,7 +18,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Extract ParkSense project
-        run: unzip -o ParkSense_Complete_Project.zip
+        run: unzip -o "ParkSense_Complete_Project (1).zip"
 
       - name: Set up Java
         uses: actions/setup-java@v4
