@@ -17,8 +17,16 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract ParkSense project
-        run: unzip -o "ParkSense_Complete_Project (1).zip"
+            - name: Find and extract ParkSense project
+        run: |
+          ZIP_FILE=$(find . -type f -iname "*.zip" -print -quit)
+          if [ -z "$ZIP_FILE" ]; then
+            echo "ERROR: No ZIP file found in repository"
+            find . -maxdepth 4 -type f
+            exit 1
+          fi
+          echo "Found project: $ZIP_FILE"
+          unzip -o "$ZIP_FILE"
 
       - name: Set up Java
         uses: actions/setup-java@v4
