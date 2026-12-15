@@ -39,7 +39,7 @@ jobs:
       - name: Install ParkSense app source
         run: cp ParkSense_Complete_Project/lib/main.dart parksense/lib/main.dart
 
-      -       - name: Build release APK
+      - name: Build release APK
         working-directory: parksense
         run: |
           flutter pub get
@@ -51,4 +51,3 @@ jobs:
           name: ParkSense-Android-APK
           path: parksense/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
-          
